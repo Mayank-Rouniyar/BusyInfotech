@@ -20,6 +20,12 @@ const interviewSchema = new mongoose.Schema(
       default: "Scheduled",
     },
 
+    notes: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -30,4 +36,8 @@ const interviewSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+interviewSchema.index({ applicationId: 1, scheduledAt: 1 });
+interviewSchema.index({ scheduledAt: 1, status: 1 });
+
 export const Interview = mongoose.model("Interview", interviewSchema);

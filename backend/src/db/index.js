@@ -2,7 +2,8 @@ import mongoose from "mongoose";
 import { DB_NAME } from "../constants.js";
 const connectDB=async ()=>{
     try{
-        const connectionInstance=await mongoose.connect(`${process.env.MONGODB_URI}/${DB_NAME}`)
+        const baseUri = process.env.MONGODB_URI.replace(/\/+$/, "");
+        const connectionInstance=await mongoose.connect(`${baseUri}/${DB_NAME}`)
         console.log("This the variable");
         console.log(`\n MongoDB Connected !! DB HOST:${connectionInstance.connection.host}`);
     }

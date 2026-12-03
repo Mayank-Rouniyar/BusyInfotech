@@ -80,5 +80,11 @@ const applicationSchema = new mongoose.Schema(
   {
     timestamps: true,
   }
-)
-export const Application = mongoose.model("Application",applicationSchema)
+);
+
+applicationSchema.index({ jobId: 1, stage: 1 });
+applicationSchema.index({ interviewers: 1 });
+applicationSchema.index({ stageChangedAt: 1 });
+applicationSchema.index({ appliedAt: -1 });
+
+export const Application = mongoose.model("Application", applicationSchema);

@@ -45,5 +45,19 @@ const applicationEventSchema = new mongoose.Schema(
   {
     timestamps: true,
   }
-)
-export const ApplicationEvent = mongoose.model("ApplicationEvent",applicationEventSchema)
+);
+
+applicationEventSchema.index({ applicationId: 1, createdAt: 1 });
+
+const preventMutation = function () {
+  throw new Error("ApplicationEvent records are immutable and cannot be modified or deleted");
+};
+
+applicationEventSchema.pre("updateOne", preventMutation);
+applicationEventSchema.pre("updateMany", preventMutation);
+applicationEventSchema.pre("findOneAndUpdate", preventMutation);
+applicationEventSchema.pre("deleteOne", preventMutation);
+applicationEventSchema.pre("deleteMany", preventMutation);
+applicationEventSchema.pre("findOneAndDelete", preventMutation);
+
+export const ApplicationEvent = mongoose.model("ApplicationEvent", applicationEventSchema);
