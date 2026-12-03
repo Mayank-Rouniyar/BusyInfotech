@@ -1,6 +1,8 @@
+
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+
 import userRouter from "./routes/user.route.js";
 import jobRouter from "./routes/job.route.js";
 import applicationRouter from "./routes/application.route.js";
@@ -10,36 +12,57 @@ import { ApiError } from "./utils/ApiError.js";
 
 const app = express();
 
+// Allowed frontend origins
 const envOrigins = process.env.CORS_ORIGIN
-  ? process.env.CORS_ORIGIN.split(",").map((o) => o.trim()).filter(Boolean)
+  ? process.env.CORS_ORIGIN.split(",").map((origin) => origin.trim()).filter(Boolean)
   : [];
 
-const allowedOrigin = [
+const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:5174",
-  "https://jee-main-mock-test.vercel.app",
+  "https://frontend-khaki-eta-60.vercel.app",
   ...envOrigins,
 ];
 
+// Request logging for Render
+app.use((req, res, next) => {
+  console.log(`[REQUEST] ${req.method} ${req.originalUrl}`);
+
+  res.on("finish", () => {
+    console.log(`[RESPONSE] ${res.statusCode} ${req.originalUrl}`);
+  });
+
+  next();
+});
+
+// CORS configuration
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigin.includes(origin)) {
+      if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
+
+      console.log(`[CORS BLOCKED] Origin: ${origin}`);
       return callback(new ApiError(403, "Not allowed by CORS"));
     },
     credentials: true,
   })
 );
 
+// Common middleware
 app.use(express.json({ limit: "16kb" }));
 app.use(cookieParser());
 
+// Health check
 app.get("/api/v1/health", (req, res) => {
-  res.status(200).json({ success: true, message: "ATS API is healthy" });
+  res.status(200).json({
+    success: true,
+    message: "ATS API is healthy",
+  });
 });
 
+// API routes
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/jobs", jobRouter);
 app.use("/api/v1/applications", applicationRouter);
