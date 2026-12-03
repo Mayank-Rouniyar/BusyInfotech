@@ -10,6 +10,12 @@ const hashToken = (token) => {
         .update(token)
         .digest("hex");
 };
+const cookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    path: "/",
+};
 
 const generateAccessAndRefreshTokens = async (
     userId,
@@ -134,14 +140,16 @@ const options = {
 return res
     .status(200)
     .cookie("accessToken", accessToken, {
-        ...options,
-        maxAge: 15 * 60 * 1000
+        ...cookieOptions,
+        maxAge: 15 * 60 * 1000,
     })
     .cookie("refreshToken", refreshToken, {
-        ...options,
-        maxAge: 7 * 24 * 60 * 60 * 1000
+        ...cookieOptions,
+        maxAge: 7 * 24 * 60 * 60 * 1000,
     })
-    .json(new ApiResponse(200, {}, "Tokens refreshed successfully"));
+    .json(
+        new ApiResponse(200, {}, "Tokens refreshed successfully")
+    );
 });
 const loginUser=asyncHandler(async(req,res)=>{
     const {email,password}=req.body
@@ -178,16 +186,18 @@ const { accessToken, refreshToken } =
         path:"/"
     }
   return res
-  .status(200)
-.cookie("accessToken", accessToken, {
-    ...options,
-    maxAge: 15 * 60 * 1000
-})
-.cookie("refreshToken", refreshToken, {
-    ...options,
-    maxAge: 7 * 24 * 60 * 60 * 1000
-})
-  .json(new ApiResponse(200,{safeUser},"User logged in successfully"))
+    .status(200)
+    .cookie("accessToken", accessToken, {
+        ...cookieOptions,
+        maxAge: 15 * 60 * 1000,
+    })
+    .cookie("refreshToken", refreshToken, {
+        ...cookieOptions,
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+    })
+    .json(
+        new ApiResponse(200, { safeUser }, "User logged in successfully")
+    );
 })
 const logoutuser = asyncHandler(async (req, res) => {
 
@@ -224,13 +234,13 @@ const logoutuser = asyncHandler(async (req, res) => {
         path: "/"
     };
 
-    return res
-        .status(200)
-        .clearCookie("accessToken", options)
-        .clearCookie("refreshToken", options)
-        .json(
-            new ApiResponse(200, {}, "User successfully logged out")
-        );
+return res
+    .status(200)
+    .clearCookie("accessToken", cookieOptions)
+    .clearCookie("refreshToken", cookieOptions)
+    .json(
+        new ApiResponse(200, {}, "User successfully logged out")
+    );
 });
 const getCurrentUser=asyncHandler(async(req,res)=>{
   const userId=req.user?._id
