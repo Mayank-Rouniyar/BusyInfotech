@@ -4,14 +4,14 @@ Fill this in and commit it. This is the first file we open.
 
 ## Links
 
-- **GitHub repository:** <add your public repo URL before submitting>
-- **Live application:** Not deployed (configured and verified for local execution on `http://localhost:5173` and `http://localhost:3000`)
+- **GitHub repository:** <`https://github.com/Mayank-Rouniyar/BusyInfotech.git`>
+- **Live application:** Not deployed (configured and verified for local execution on `https://frontend-khaki-eta-60.vercel.app/` and `https://busyinfotech-backend.onrender.com`)
 
 ## Notes for the reviewer
 
 - In the deployed version I have enabled the facility of seeding recruiter or interviewer account so you can easily check how the project works without the headache of signing up and logging in. (Note: This feature is made only for easy testing purpose and will not be in actual system)
 - Run `npm run seed` inside `backend/` before starting if you want to reset/populate demo data.
-- Backend runs on `http://localhost:3000` and Frontend runs on `http://localhost:5173` (Vite proxies `/api` to `http://localhost:3000`).
+- Backend runs on `https://busyinfotech-backend.onrender.com` and Frontend runs on `https://frontend-khaki-eta-60.vercel.app/`.
 
 ## Demo credentials
 
