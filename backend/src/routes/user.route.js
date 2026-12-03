@@ -17,15 +17,8 @@ const router = Router();
 
 // Public routes
 router.post("/login", loginUser);
+router.post("/register", registerUser);
 router.post("/refresh-token", refreshAccessToken);
-
-// Recruiter-only route
-router.post(
-    "/register",
-    verifyJWT,
-    authorizeRoles("recruiter"),
-    registerUser
-);
 
 // Protected routes
 router.post("/logout", logoutuser);

@@ -1,32 +1,40 @@
+
 # Architecture
 
-## Moving Pieces & Communication
+## Main Parts of the Application & How They Work Together
 
-The application is a two-tier MERN stack web application with a MongoDB Atlas database:
+The application is built using the MERN stack and has three main parts:
 
-1. **Frontend (`frontend/`)** — A React 18 single-page application built with Vite and Tailwind CSS v4. It uses React Router v6 for client-side routing and Axios (`withCredentials: true`) for HTTP+JSON communication with the backend. During local development, Vite proxies `/api/*` requests to `http://localhost:3000`.
-2. **Backend (`backend/`)** — A Node.js + Express 5 REST API server. It handles JWT authentication via HTTP-only cookies (`accessToken` and `refreshToken`), role-based access control (`recruiter` vs `interviewer`), pipeline state machine validation, server-side search/filter/sort/pagination, bulk operations, CSV streaming, and dashboard aggregations.
-3. **Database (MongoDB Atlas)** — Stores five Mongoose collections: `users`, `jobs`, `applications`, `applicationevents`, and `interviews`.
+1. **Frontend (`frontend/`)** — Built using React 18, Vite, and Tailwind CSS. It provides the user interface for recruiters and interviewers. React Router handles page navigation, and Axios is used to communicate with the backend. During local development, API requests are sent to the backend automatically.
 
-## Where Each Piece Runs
+2. **Backend (`backend/`)** — Built using Node.js and Express 5. It handles user login, authentication, and permissions. It also manages job openings, candidate applications, interview stages, candidate search, bulk actions, CSV exports, and dashboard reports.
+
+3. **Database (MongoDB Atlas)** — Stores all application data in five collections: `users`, `jobs`, `applications`, `applicationevents`, and `interviews`.
+
+## Where Each Part Runs
 
 - **Local Development:**
-  - Frontend Vite dev server runs on `http://localhost:5173`.
-  - Backend Express API runs on `http://localhost:3000`.
-  - Database runs on MongoDB Atlas (`busyInfotech` database).
+  - Frontend runs at `http://localhost:5173`.
+  - Backend runs at `http://localhost:3000`.
+  - Database is hosted on MongoDB Atlas (`busyInfotech` database).
 
-## Representative Request Path End-to-End
+## How a Request Works (Step by Step)
 
-Example: **Recruiter advances a candidate from `Screening` to `Interview`**
+Example: **A recruiter moves a candidate from Screening to Interview.**
 
-1. The recruiter clicks **Advance to Interview** on `ApplicationDetailPage.jsx`.
-2. Axios sends `PATCH /api/v1/applications/:id/stage` with the HTTP-only `accessToken` cookie.
-3. Express routes the request through `verifyJWT` (verifies JWT and loads active `req.user`) and `authorizeRoles("recruiter")` (returns `403` if role is `interviewer`).
-4. `changeApplicationStage` in `application.controller.js` loads the `Application` document, checks that it is neither `Rejected` nor `Hired`, and verifies the transition matches `PIPELINE_STAGES` (`Applied → Screening → Interview → Offer → Hired`) with no stage skipping.
-5. It updates `stage`, `stageChangedAt = new Date()`, and resets `alertDismissedAt = null` in MongoDB, then inserts an immutable `ApplicationEvent` (`STAGE_CHANGED`, `oldStage`, `newStage`, `performedBy`).
-6. The server returns `200 OK` with the updated application; the frontend refreshes the detail view and stalled-alerts badge.
+1. The recruiter clicks the **Advance to Interview** button on the candidate details page.
+2. The frontend sends a request to the backend to update the candidate's interview stage.
+3. The backend checks whether the user is logged in and has recruiter permissions.
+4. It checks whether the candidate can move to the next stage. Candidates cannot skip stages or move forward if they are already rejected or hired.
+5. If everything is valid, the backend updates the candidate's stage in MongoDB and saves the change in the application history.
+6. The backend sends the updated application details to the frontend. The page and pending-alert count are then refreshed.
 
-## What Was Deliberately Not Built
+## Features Not Included
 
-- **Optional stretch goals** (public careers page, self-service scheduling links, offer letter PDF generation, email digests) were left out to keep focus on the 10 core requirements.
-- **Production deployment** was intentionally skipped per project instructions so the system can be verified locally first.
+- Some optional features were not included so the main 10 requirements could be completed properly.
+- These features include:
+  - Public careers page.
+  - Self-service interview scheduling links.
+  - Offer letter PDF generation.
+  - Email notifications and regular email updates.
+- **Production Deployment:** The application has not been deployed online because the project instructions require it to be tested locally first.

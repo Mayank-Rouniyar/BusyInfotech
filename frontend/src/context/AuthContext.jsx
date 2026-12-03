@@ -49,6 +49,11 @@ export const AuthProvider = ({ children }) => {
     return loggedInUser;
   };
 
+  const register = async (name, email, password, role) => {
+    await api.post("/users/register", { name, email, password, role });
+    return await login(email, password);
+  };
+
   const logout = async () => {
     try {
       await api.post("/users/logout");
@@ -64,6 +69,7 @@ export const AuthProvider = ({ children }) => {
         user,
         loading,
         login,
+        register,
         logout,
         stalledCount,
         refreshStalledCount: () => refreshStalledCount(user?.role),

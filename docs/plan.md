@@ -1,17 +1,25 @@
+
 # Plan
 
-## Sessions & Build Order
+## Development Sessions & Build Order
 
-1. **Session 1 — Auth, Models & Core Setup:** Set up Express, MongoDB connection, `User`/`Job`/`Application`/`ApplicationEvent`/`Interview` Mongoose schemas, JWT cookie auth (`login`, `register`, `refresh-token`, `logout`), and RBAC middlewares (`verifyJWT`, `authorizeRoles`, `checkApplicationAccess`).
-2. **Session 2 — Core Backend APIs:** Implemented `job.controller.js` (CRUD + archive/restore), `application.controller.js` (pipeline rules, rejection/reinstatement, interviewer panel validation, server-side search/filter/sort/pagination, bulk advance/reject, CSV export, stalled alerts), `interview.controller.js`, and `dashboard.controller.js`, plus `seed.js`.
-3. **Session 3 — Frontend React + Tailwind UI:** Scaffolded Vite + React + Tailwind v4, built Axios refresh-token interceptor, `AuthContext`, `Layout` with stalled-alert badge, `LoginPage`, `DashboardPage`, `JobsPage`, `JobDetailPage`, `ApplicationsPage`, `ApplicationDetailPage`, `InterviewsPage`, `AlertsPage`, and `UsersPage`.
-4. **Session 4 — Integration Testing & Docs:** Ran end-to-end API tests against MongoDB Atlas, fixed discovered issues (trailing-slash URI handling in `db/index.js`, duplicate export in `user.controller.js`), verified `vite build`, and completed documentation.
+1. **Session 1 — Authentication, Database & Setup:** Set up the Express server and MongoDB connection. Created database models for Users, Jobs, Applications, Application Events, and Interviews. Added login, registration, token refresh, logout, and role-based access for recruiters and interviewers.
 
-## Estimates vs Actual
+2. **Session 2 — Backend Development:** Built APIs for creating, editing, archiving, and restoring jobs. Added application management, candidate search, filtering, sorting, pagination, interview scheduling, bulk actions, CSV export, stalled application alerts, and dashboard statistics. Also created the database seed script.
 
-- Backend controllers & pipeline rules took roughly as planned; debugging the MongoDB Atlas URI double-slash and ESM duplicate export added ~20 minutes during verification.
-- Frontend implementation was straightforward once the API response shapes (`ApiResponse`) were aligned.
+3. **Session 3 — Frontend Development:** Built the React and Tailwind CSS interface. Added login, dashboard, job listings, job details, candidate applications, application details, interview management, alerts, and user management pages. Connected the frontend to backend APIs and handled automatic token refresh.
 
-## What Was Cut
+4. **Session 4 — Testing & Documentation:** Tested backend APIs with MongoDB Atlas, fixed database connection and code export issues, checked the frontend production build, and completed the project documentation.
 
-- Optional stretch items (public careers page, offer letter generator, email digests) were cut to focus completely on the 10 core requirements and thorough local verification.
+## Estimated Time vs Actual Work
+
+- Backend development was completed almost as planned. Some extra time was needed to fix MongoDB connection and code export issues.
+- Frontend development went smoothly after connecting the APIs and matching the data formats between frontend and backend.
+
+## Features Not Included
+
+- Some optional features were not included so that more time could be spent completing and testing the main 10 requirements.
+- The excluded features were:
+  - Public careers page.
+  - Offer letter generation.
+  - Email notifications and regular email updates.

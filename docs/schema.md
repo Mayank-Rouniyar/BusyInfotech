@@ -63,16 +63,17 @@
 - **Many-to-Many:**
   - `Application` ↔ `User` (interviewers) via `Application.interviewers[]`
 
-## Database vs Application Constraints
 
-- **Database / Mongoose:** Required fields, enum values, unique user `email`, query indexes, and Mongoose pre-hooks on `ApplicationEvent` blocking `updateOne`, `updateMany`, `findOneAndUpdate`, `deleteOne`, `deleteMany`, and `findOneAndDelete` to enforce timeline immutability.
-- **Application Code:** Pipeline stage-transition rules (no skipping forward, no moving backward except reinstatement to `previousStage`), verifying that assigned `interviewers` have `role === "interviewer"`, per-candidate bulk operation error reporting, and role-scoped visibility.
+## Database vs Application Rules
 
-## Deliberate Denormalisation
+- **Database / Mongoose:** Makes sure required fields are filled, only valid values are saved, user emails are unique, and important fields have proper indexes. It also prevents old application history records from being changed or deleted.
+- **Application Code:** Controls how candidates move between hiring stages, ensures only interviewers can be assigned to interviews, reports errors during bulk actions, and makes sure users can only access the data they are allowed to see.
 
-- `Application.stage`, `Application.previousStage`, `Application.stageChangedAt`, and `Application.alertDismissedAt` live directly on `Application` instead of being recomputed from `ApplicationEvent` on every list/dashboard/stalled-alert query. `ApplicationEvent` remains the append-only audit log.
+## Why Some Data Is Stored Separately
 
-## What Would Break First at 100x Data
+- The current application stage, previous stage, stage change date, and alert dismissal date are stored directly in the `Application` collection. This makes it faster to display candidate lists, dashboards, and pending alerts. The `ApplicationEvent` collection keeps a permanent history of all application changes.
 
-1. **Regex text search (`$or` with case-insensitive `RegExp`)** on `candidateName` and `email` in `GET /api/v1/applications` would trigger collection scans at 100x scale; replacing it with a MongoDB text index or Atlas Search would be the first optimization.
-2. **In-memory weekly bucketing** in `dashboard.controller.js` fetches the last quarter's `appliedAt` dates; moving that grouping into a `$dateTrunc` MongoDB aggregation pipeline would keep memory usage constant.
+## What Could Become Slow with 100x More Data?
+
+1. **Candidate Search:** Searching candidate names and emails using the current regex method may become slow when the database grows. Using MongoDB indexes or Atlas Search would make searching faster.
+2. **Dashboard Reports:** The dashboard currently processes weekly application data in the application code. Moving this calculation to MongoDB would reduce memory usage and improve performance.

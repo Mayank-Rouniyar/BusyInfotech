@@ -1,31 +1,32 @@
+
 # Decisions
 
-## Decision 1 — HTTP-Only Cookie JWTs with Refresh Token Rotation
+## Decision 1 — Secure User Authentication
 
-- **Chose:** Access + refresh JWTs stored in `httpOnly` cookies, with SHA-256 hashed refresh tokens persisted on `User` and rotated on refresh.
-- **Rejected:** Storing JWTs in `localStorage`.
-- **Why:** Prevents XSS token theft while supporting automatic transparent token refresh via the Axios 401 interceptor.
+- **Chose:** Store access and refresh tokens in HTTP-only cookies. Refresh tokens are securely hashed and automatically updated when refreshed.
+- **Rejected:** Storing login tokens in `localStorage`.
+- **Why:** HTTP-only cookies make it harder for attackers to steal login tokens through malicious scripts. Users can also stay logged in without manually signing in again.
 
-## Decision 2 — Append-Only `ApplicationEvent` Collection with Pre-Hooks
+## Decision 2 — Permanent Application History
 
-- **Chose:** A separate `ApplicationEvent` collection with Mongoose `pre` hooks blocking update/delete operations, rather than embedding an array inside `Application`.
-- **Rejected:** Embedding `timeline: []` inside the `Application` document.
-- **Why:** Keeps `Application` documents small and enforces immutability at the schema/middleware layer for both stage transitions and interviewer feedback.
+- **Chose:** Store application history in a separate `ApplicationEvent` collection and prevent old records from being edited or deleted.
+- **Rejected:** Storing the entire history inside the `Application` document.
+- **Why:** Keeps application data organized and maintains a permanent record of candidate stage changes and interviewer feedback.
 
-## Decision 3 — Denormalised `stageChangedAt` & `alertDismissedAt` on `Application`
+## Decision 3 — Faster Stalled Application Alerts
 
-- **Chose:** Storing `stageChangedAt` and `alertDismissedAt` on `Application`, resetting `alertDismissedAt` to `null` on every stage change, and checking `alertDismissedAt < stageChangedAt`.
-- **Rejected:** Computing stalled duration by scanning `ApplicationEvent` history on every request.
-- **Why:** Allows indexed MongoDB queries for stalled alerts (`> 10 days`) and guarantees that a dismissed alert reappears if the candidate advances and stalls again in the new stage.
+- **Chose:** Store the last stage change date and alert dismissal date directly in the `Application` collection.
+- **Rejected:** Checking the complete application history every time an alert is needed.
+- **Why:** Makes it faster to find applications that have not moved forward for more than 10 days. If a candidate moves to a new stage, the alert timer starts again.
 
-## Decision 4 — Per-Item Processing for Bulk Advance & Bulk Reject
+## Decision 4 — Handling Bulk Actions
 
-- **Chose:** Iterating through `applicationIds` in `bulkAdvanceApplications` / `bulkRejectApplications` and collecting `{ succeeded, failed }` arrays.
-- **Rejected:** Failing the entire batch inside a single transaction if one candidate is ineligible (e.g., already `Rejected` or `Hired`).
-- **Why:** Matches requirement 7 explicitly: the UI displays per-candidate outcomes and refusal reasons without blocking valid transitions.
+- **Chose:** Process each candidate separately during bulk advance and bulk rejection. Show which candidates were successful and which failed, along with the reason.
+- **Rejected:** Stopping the entire operation if one candidate cannot be updated.
+- **Why:** Allows valid candidates to be updated even if some candidates cannot be processed.
 
-## Decision 5 — Scoped Job Visibility for Interviewers
+## Decision 5 — Job Access for Interviewers
 
-- **Chose:** Returning only non-archived jobs where an interviewer has at least one assigned application on `GET /api/v1/jobs` (while blocking job creation/editing/archiving with `403`).
-- **Rejected:** Completely blocking `GET /api/v1/jobs` for interviewers.
-- **Why:** **Later reversed:** Initially considered blocking `/jobs` entirely for interviewers, but the Candidates page filter dropdown needs the list of openings relevant to the interviewer's assigned candidates. Scoping `/jobs` to assigned openings preserves strict pipeline isolation while keeping filtering functional.
+- **Chose:** Allow interviewers to view only job openings that contain candidates assigned to them. They cannot create, edit, or archive jobs.
+- **Rejected:** Completely blocking interviewers from viewing the jobs list.
+- **Why:** Interviewers need to see relevant job openings to filter their assigned candidates. This approach provides the required access without exposing unrelated jobs.
